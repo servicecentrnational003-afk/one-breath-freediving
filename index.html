@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>На одном вдохе: фридайвинг</title>
+<meta name="claude:search" content="Сайт о фридайвинге на русском, английском и узбекском. Прокрутка управляет видео: фридайвер ныряет на 40 метров и всплывает. Ниже безопасность, обучение, снаряжение с чек-листом, тренажёр дыхания, калькулятор отдыха, тест и вопросы. Freediving site in Russian, English and Uzbek with a scroll-driven dive, breathing timer and rest calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;600&display=swap">
+<style>
+:root{--abyss:#021424;--blue:#0a4f8f;--foam:#e6f3f9;--buoy:#ff6a3a;--pad:max(clamp(20px,4.5vw,64px),calc((100vw - 1240px)/2))}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;color-scheme:dark;background:var(--abyss);color:#fff;font:400 17px/1.6 Geologica,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-weight:300;line-height:1.06;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1{font-size:clamp(46px,7vw,88px)}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:20px;font-weight:600;line-height:1.3;margin:0 0 6px}
+p{margin:0;max-width:60ch}
+a{color:inherit;text-underline-offset:5px}
+:focus-visible{outline:3px solid var(--buoy);outline-offset:4px}
+img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* погружение */
+#dive{position:relative}
+.view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#06315a url(video/s0-surface.jpg) 55% 50%/cover}
+.view canvas{position:absolute;inset:0;width:100%;height:100%}
+.view::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#021424c7,#02142480 34%,transparent 62%)}
+.gauge{position:absolute;z-index:1;right:var(--pad);top:0;bottom:0;width:200px;text-align:right}
+.gauge::before{content:"";position:absolute;right:0;top:20%;bottom:16%;width:2px;background:#ffffff70}
+#mark{position:absolute;right:0;top:12%;padding-right:26px;transform:translateY(-50%);text-shadow:0 1px 14px #021424}
+#mark::after{content:"";position:absolute;right:-7px;top:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--buoy)}
+#m{display:block;font-size:60px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mark small{display:block;width:max-content;margin-left:auto;padding:0 8px;background:#021424b8;font-size:14px;line-height:1.45;white-space:nowrap}
+.steps{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
+.steps section{min-height:calc(var(--h,1.35)*100vh);display:flex;align-items:center;padding:0 var(--pad)}
+.steps section>div{width:min(500px,100%);pointer-events:auto;text-shadow:0 1px 18px #021424b0}
+.steps p{margin-top:18px;font-size:18px}
+.steps section:first-child{min-height:100vh;min-height:100svh}
+.steps section:last-child{min-height:100vh}
+@media(min-width:768px){.steps .r{justify-content:flex-end;padding-top:40vh}.steps .r>div{width:min(430px,40%);margin-right:44px}}
+/* шапка */
+.skip{position:fixed;z-index:12;left:12px;top:-80px;padding:12px 18px;background:#fff;color:var(--abyss)}
+.skip:focus{top:10px}
+#top{position:fixed;z-index:10;top:0;left:0;right:0;height:64px;padding:0 var(--pad);display:flex;align-items:center;gap:22px;text-shadow:0 1px 12px #021424}
+#top.solid{background:var(--abyss);text-shadow:none}
+.brand{font-size:19px;font-weight:600;text-decoration:none;margin-right:auto;display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+#top nav{display:flex;gap:22px}
+#top nav a,.sheet a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;white-space:nowrap}
+#top nav a:hover,.sheet a:hover{text-decoration:underline}
+#top nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--buoy);text-decoration-thickness:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.lang{display:flex}
+.lang button{min-width:44px;min-height:44px;padding:0;border:0;background:none;text-shadow:inherit}
+.lang button:hover{text-decoration:underline;text-underline-offset:5px}
+.lang [aria-pressed=true]{background:#fff;color:var(--abyss);font-weight:600;text-shadow:none}
+#open{display:none;min-height:44px;padding:0 14px;border:1px solid #fff;background:#021424a0}
+.sheet{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;padding:10px var(--pad);background:var(--abyss);color:#fff}
+.sheet a{display:flex;min-height:58px;font-size:24px;border-bottom:1px solid #ffffff3d}
+#shut{display:block;margin-left:auto;min-height:44px;padding:0 14px;border:1px solid #fff;background:none}
+@media(max-width:1279.98px){#top nav{display:none}#open{display:block}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border:0;background:var(--buoy);color:var(--abyss);font-weight:600;text-decoration:none;text-shadow:none}
+.btn:hover{background:#ff8a63}
+.steps .btn{margin-top:24px}
+.steps .load{font-size:15px}
+
+/* разделы */
+.band{padding:clamp(64px,9vw,120px) var(--pad)}
+.lead{margin-top:18px;font-size:19px}
+#safe{background:var(--buoy);color:var(--abyss)}
+#safe h2{font-size:clamp(38px,6.6vw,84px);max-width:11em}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 44px;margin-top:52px}
+#safe :focus-visible{outline-color:var(--abyss)}
+.help{margin-top:52px;padding:26px 30px;background:var(--abyss);color:#fff}
+.help p{max-width:88ch}
+#learn{background:#052a4d}
+.bar{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 28px;align-items:center;padding:20px 0;border-top:1px solid #ffffff3d}
+.bar p{grid-column:2}
+.bars{margin-top:44px}
+.fill{display:flex;align-items:center;justify-content:flex-end;width:calc(var(--d)*2.5%);height:44px;padding-right:14px;background:linear-gradient(90deg,#38b6d8,#1668b5);font-size:22px;white-space:nowrap}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--foam);color:var(--abyss)}
+.split>div{padding:clamp(48px,7vw,96px) clamp(20px,5vw,72px)}
+.split>div:first-child{padding-left:var(--pad)}
+.pic{padding:0!important;min-height:340px;position:relative}
+.pic img{position:absolute;inset:0}
+ul{list-style:none;margin:26px 0 0;padding:0}
+li{padding:13px 0;border-top:1px solid #02142433}
+#kinds{background:var(--blue)}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 44px;margin-top:44px}
+/* чек-лист */
+.check{display:flex;gap:14px;align-items:flex-start;padding:13px 0;min-height:44px;cursor:pointer}
+.check input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:#0a4f8f}
+#gear li{padding:0}
+.count{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-top:18px;font-weight:600}
+.plain{min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:5px}
+/* тренажёр */
+#train,#gear{color-scheme:light}#train{background:#bfe5f1;color:var(--abyss)}
+#train :focus-visible,#gear :focus-visible{outline-color:#0a4f8f}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px clamp(32px,7vw,96px);margin-top:44px}
+.tools h3{font-size:26px}
+.ball{position:relative;display:grid;place-items:center;height:290px;margin:22px 0}
+.ball i{position:absolute;width:260px;height:260px;border-radius:50%;background:#0a4f8f;transform:scale(.7);transition:transform 1s ease-in-out}
+.ball span{position:relative;color:#fff;font-size:22px;font-weight:600;text-align:center;max-width:150px;line-height:1.25}
+.act{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.field{margin-top:22px}
+.field label{display:block;font-weight:600}
+.field input{width:100%;height:52px;margin-top:6px;padding:0 14px;border:2px solid var(--abyss);border-radius:0;background:#fff;color:var(--abyss);font:inherit;font-size:20px}
+.field input[aria-invalid=true]{border-color:#b3210c}
+.err{min-height:26px;color:#9c1a08;font-weight:600;font-size:15px}
+#res{margin-top:22px}.tools small{display:block;margin-top:14px}
+#res b{display:block;font-size:30px;font-weight:300;line-height:1.2}
+/* тест */
+#quiz{background:var(--abyss)}
+.qs{display:grid;gap:44px;margin-top:44px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;font-size:22px;font-weight:600;line-height:1.35;max-width:34em}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-top:16px}
+.opts button{min-height:56px;padding:12px 18px;border:2px solid #7fb0d0;background:none;text-align:start;line-height:1.35}
+.opts button:hover{background:#ffffff14}
+.opts .good{background:#d9f4e4;border-color:#d9f4e4;color:#04331d;font-weight:600}
+.opts .bad{border-color:var(--buoy);text-decoration:line-through}
+.fb{min-height:28px;margin-top:12px}
+#faq{background:#052a4d}
+details{border-top:1px solid #ffffff3d}
+details:first-of-type{margin-top:36px}
+summary{padding:18px 0;font-size:20px;font-weight:600;cursor:pointer}
+details p{padding-bottom:24px}
+footer{padding:36px var(--pad) 48px;background:#010b15;font-size:15px}
+footer p{max-width:90ch}
+@media(max-width:767.98px){
+ .view::after{background:linear-gradient(transparent 30%,#021424d9 78%)}
+ .steps section{padding-top:44vh}
+ .steps p{font-size:17px}
+ .gauge::before{top:20%;bottom:48%}#m{font-size:44px}.gauge{right:26px;width:160px}
+ .rules,.kinds,.split{grid-template-columns:minmax(0,1fr)}
+ .split>div:first-child{padding-left:20px}
+ .bar{grid-template-columns:minmax(0,1fr)}.bar p{grid-column:1}
+ .tools{grid-template-columns:minmax(0,1fr)}
+ #top{gap:10px}.brand{font-size:17px}.lang button{font-size:15px}
+}
+@media(max-width:400px){.brand{white-space:normal;line-height:1.1}
+}
+@media(prefers-reduced-motion:reduce){.ball i{transition:none!important;transform:none!important}
+}
+</style></head><body>
+<a class="skip" href="#safe" data-t="skip">Перейти к содержанию</a>
+<header id="top">
+ <a class="brand" href="#dive" data-t="brand">На одном вдохе</a>
+ <nav id="nav" aria-label="Разделы" data-a="navl"><a href="#safe" data-t="n1">Безопасность</a><a href="#learn" data-t="n2">Обучение</a><a href="#gear" data-t="n3">Снаряжение</a><a href="#kinds" data-t="n4">Дисциплины</a><a href="#train" data-t="n5">Тренажёр</a><a href="#faq" data-t="n6">Вопросы</a></nav>
+ <div class="lang" id="lang" role="group" aria-label="Язык" data-a="langl"><button type="button" data-l="ru" lang="ru" title="Русский">RU</button><button type="button" data-l="en" lang="en" title="English">EN</button><button type="button" data-l="uz" lang="uz" title="O‘zbekcha">UZ</button></div>
+ <button type="button" id="open" aria-haspopup="dialog" data-t="menu">Меню</button>
+</header>
+<dialog class="sheet" id="sheet" aria-label="Разделы" data-a="navl"><button type="button" id="shut" data-t="close">Закрыть</button><div id="links"></div></dialog>
+<main>
+<div id="dive">
+ <div class="view" aria-hidden="true"><canvas id="c"></canvas>
+  <div class="gauge"><div id="mark"><span id="m">0 м</span><small id="p"></small><small id="v"></small></div></div></div>
+ <div class="steps" id="steps">
+  <section data-f="0"><div><h1 data-t="h1">На одном вдохе</h1><p data-t="h1p">Погружение фридайвера вдоль троса до 40 метров и обратно. Листайте вниз, чтобы нырнуть.</p><a class="btn" href="#safe" data-t="jump">Пропустить погружение</a><p class="load" id="load" hidden></p></div></section>
+  <section data-f="8"><div><h2 data-t="s1h">Сначала покой</h2><p data-t="s1p">Пару минут фридайвер лежит у буя и дышит ровно, как перед сном. Затем один полный вдох. Частое глубокое дыхание здесь опасно: оно не добавляет кислорода, а лишь прячет сигнал, что пора всплывать.</p></div></section>
+  <section data-f="32"><div><h2 data-t="s2h">Нырок</h2><p data-t="s2p">Тело складывается пополам, ноги поднимаются над водой, и их вес толкает вниз. Первые метры самые трудные: лёгкие полны воздуха, и вода выталкивает обратно.</p></div></section>
+  <section data-f="62"><div><h2 data-t="s3h">Уши каждый метр</h2><p data-t="s3p">Давление растёт быстро, поэтому уши продувают часто и заранее, до боли. Не получилось продуться, значит, погружение окончено: нужно спокойно развернуться и всплыть.</p></div></section>
+  <section data-f="107"><div><h2 data-t="s4h">Вода отпускает</h2><p data-t="s4p">Где-то между 10 и 15 метрами воздух в лёгких сжат уже вдвое, и тело перестаёт всплывать. Взмахи становятся реже и мягче.</p></div></section>
+  <section data-f="152" style="--h:1.6"><div><h2 data-t="s5h">Свободное падение</h2><p data-t="s5p">Ноги замирают, и фридайвер опускается сам, примерно метр в секунду. Пульс замедляется, кровь отходит от рук и ног к сердцу и мозгу. Так срабатывает нырятельный рефлекс, который есть у всех людей.</p></div></section>
+  <section data-f="214" style="--h:1.6"><div><h2 data-t="s6h">Тарелка</h2><p data-t="s6p">На конце троса висит диск с бирками. Одну снимают, чтобы показать наверху, что глубина взята. Давление здесь впятеро выше, чем на поверхности.</p></div></section>
+  <section data-f="246" style="--h:1.6"><div><h2 data-t="s7h">Половина пути</h2><p data-t="s7p">Теперь тело тяжелее воды, и наверх придётся работать ногами. Взгляд держат на тросе, а не на поверхности: запрокинутая голова сбивает и технику, и спокойствие.</p></div></section>
+  <section class="r" data-f="288" style="--h:1.6"><div><h2 data-t="s8h">Последние метры вдвоём</h2><p data-t="s8p">Страхующий встречает ныряльщика на подъёме и всплывает рядом. У самой поверхности кислорода в крови остаётся меньше всего, и сознание чаще теряют именно здесь.</p></div></section>
+  <section class="r" data-f="331"><div><h2 data-t="s9h">Вдох</h2><p data-t="s9p">Рука на буе, короткий выдох и несколько активных вдохов. Потом знак «всё хорошо». Напарник следит ещё полминуты и только после этого готовится сам.</p></div></section>
+ </div>
+</div>
+
+<section class="band" id="safe">
+ <h2 data-t="sh">Никогда не ныряйте в одиночку</h2>
+ <p class="lead" data-t="sl">Потеря сознания под водой наступает без предупреждения. С обученным напарником это неприятный эпизод, без него это смерть. Правило действует и в бассейне, и в ванной.</p>
+ <div class="rules">
+  <div><h3 data-t="r1h">Один ныряет, один смотрит</h3><p data-t="r1p">Напарник умеет спасать, ныряет на вашу глубину и не отвлекается.</p></div>
+  <div><h3 data-t="r2h">Никакой гипервентиляции</h3><p data-t="r2p">Дышите спокойно. Головокружение и покалывание в пальцах означают, что нырять сейчас нельзя.</p></div>
+  <div><h3 data-t="r3h">Отдых вдвое дольше нырка</h3><p data-t="r3p">Это минимум. После глубоких погружений отдыхают значительно дольше.</p></div>
+  <div><h3 data-t="r4h">Страховочный трос</h3><p data-t="r4p">На глубину идут вдоль троса с буем, пристегнувшись ланьярдом.</p></div>
+  <div><h3 data-t="r5h">Немного груза</h3><p data-t="r5p">У поверхности после выдоха вы не должны тонуть. Лишний вес мешает всплыть.</p></div>
+  <div><h3 data-t="r6h">После акваланга не ныряют</h3><p data-t="r6p">Выждите не меньше суток, иначе растёт риск декомпрессионной болезни.</p></div>
+ </div>
+ <div class="help"><h3 data-t="hh">Если напарник потерял сознание</h3><p data-t="hp">Поднимите его, держите лицо над водой, снимите маску. Похлопайте по щеке, подуйте на кожу под глазами и громко скажите: «Дыши!» Если вдоха нет, сделайте искусственные вдохи, доставьте на борт или берег, начните реанимацию и вызовите 112 или местную скорую. Этому учат на первом же курсе, по тексту навык не освоить.</p></div>
+</section>
+
+<section class="band" id="learn">
+ <h2 data-t="lh">С чего начинают</h2>
+ <p class="lead" data-t="ll">Глубину набирают по ступеням, с инструктором. Для примера взята система AIDA, у Molchanovs, SSI и PADI ступени похожи.</p>
+ <div class="bars">
+  <div class="bar"><h3>AIDA 1</h3><div class="fill" style="--d:10" data-m="10"></div><p data-t="b1">Знакомство за день-два: дыхание, нырок, первые метры вдоль троса.</p></div>
+  <div class="bar"><h3>AIDA 2</h3><div class="fill" style="--d:20" data-m="20"></div><p data-t="b2">3–4 дня. Две минуты без движения, 40 метров в длину, спасение напарника.</p></div>
+  <div class="bar"><h3>AIDA 3</h3><div class="fill" style="--d:30" data-m="30"></div><p data-t="b3">Свободное падение и продувка на глубине. Около 2:45 в статике и 55 метров в длину.</p></div>
+  <div class="bar"><h3>AIDA 4</h3><div class="fill" style="--d:40" data-m="40"></div><p data-t="b4">Уровень мастера: 3:30 в статике, 70 метров в длину и организация погружений для других.</p></div>
+ </div>
+ <p data-t="ln">Нормативы округлены и зависят от версии стандарта. Точные цифры назовёт инструктор.</p>
+</section>
+
+<section class="split" id="gear">
+ <div><h2 data-t="gh">Что взять с собой</h2><p class="lead" data-t="gl">Отмечайте, что уже собрали. Список сохраняется в этом браузере.</p>
+  <ul id="pack">
+   <li><label class="check"><input type="checkbox" id="g-mask"><span data-t="g1"><b>Маска с малым объёмом.</b> На неё уходит меньше воздуха при выравнивании давления.</span></label></li>
+   <li><label class="check"><input type="checkbox" id="g-fins"><span data-t="g2"><b>Длинные ласты.</b> Начинать удобно с мягких пластиковых, карбон подождёт.</span></label></li>
+   <li><label class="check"><input type="checkbox" id="g-suit"><span data-t="g3"><b>Гидрокостюм для фридайвинга.</b> Он тянется и не сковывает дыхание.</span></label></li>
+   <li><label class="check"><input type="checkbox" id="g-belt"><span data-t="g4"><b>Грузовой пояс</b> с быстрой пряжкой. Резиновый не сползает на глубине.</span></label></li>
+   <li><label class="check"><input type="checkbox" id="g-comp"><span data-t="g5"><b>Компьютер.</b> Показывает глубину, время нырка и время отдыха.</span></label></li>
+   <li><label class="check"><input type="checkbox" id="g-buoy"><span data-t="g6"><b>Буй, трос и ланьярд.</b> На курсе их даёт школа.</span></label></li>
+  </ul>
+  <div class="count"><span id="packed" role="status"></span><button type="button" class="plain" id="unpack" data-t="greset">Снять отметки</button></div></div>
+ <div class="pic"><img loading="lazy" src="video/s6-out.jpg" alt="Фридайвер отдыхает у оранжевого буя, позади скалы и лодка" data-alt="galt"></div>
+</section>
+
+<section class="band" id="kinds">
+ <h2 data-t="kh">Глубина, длина, время</h2>
+ <div class="kinds">
+  <div><h3 data-t="k1h">Постоянный вес</h3><p data-t="k1p">Вниз и вверх на ластах или моноласте, не подтягиваясь за трос.</p></div>
+  <div><h3 data-t="k2h">Без ласт</h3><p data-t="k2p">Та же глубина, но только руками и ногами, движением брасса. Самая тяжёлая дисциплина.</p></div>
+  <div><h3 data-t="k3h">Свободное погружение</h3><p data-t="k3p">Спускаются и поднимаются, перебирая трос руками. С неё удобно учиться.</p></div>
+  <div><h3 data-t="k4h">Статика</h3><p data-t="k4p">Лежат на воде лицом вниз и задерживают дыхание на время.</p></div>
+  <div><h3 data-t="k5h">Динамика</h3><p data-t="k5p">Плывут под водой в бассейне на длину, в ластах или без них.</p></div>
+  <div><h3 data-t="k6h">Без нормативов</h3><p data-t="k6p">Большинство ныряет ради рифов, рыб и тишины, а цифры не записывает.</p></div>
+ </div>
+</section>
+
+<section class="band" id="train">
+ <h2 data-t="th">Потренируйтесь на суше</h2>
+ <div class="tools">
+  <div><h3 data-t="bh">Спокойное дыхание</h3><p data-t="bp">Сядьте или лягте. Вдыхайте 4 секунды, выдыхайте 8. Без задержек и только не в воде. Закружилась голова, остановитесь.</p>
+   <div class="ball"><i id="ball"></i><span id="phase"></span></div>
+   <div class="act"><button type="button" class="btn" id="breathe"></button><span id="left"></span></div></div>
+  <form id="calc" novalidate><h3 data-t="ch">Сколько отдыхать</h3><p data-t="cp">Между двумя нырками, для глубины до 40 метров.</p>
+   <div class="field"><label for="dep" data-t="cd">Глубина нырка, метры</label><input id="dep" inputmode="numeric" autocomplete="off" required aria-describedby="dep-e"><div class="err" id="dep-e" role="alert"></div></div>
+   <div class="field"><label for="tim" data-t="ct">Время нырка, секунды</label><input id="tim" inputmode="numeric" autocomplete="off" required aria-describedby="tim-e"><div class="err" id="tim-e" role="alert"></div></div>
+   <button class="btn" data-t="cb">Рассчитать отдых</button>
+   <small data-t="cn">Это ориентир для учёбы. Слушайте инструктора и свой компьютер.</small>
+   <div id="res" role="status"></div>
+</form>
+ </div>
+</section>
+
+<section class="band" id="quiz">
+ <h2 data-t="qh">Проверьте себя</h2>
+ <p class="lead" data-t="ql">Четыре ситуации, которые должен знать каждый фридайвер.</p>
+ <div class="qs" id="qs"></div>
+ <div class="count"><span id="score" role="status"></span><button type="button" class="plain" id="again" data-t="qr" hidden>Пройти заново</button></div>
+</section>
+
+<section class="band" id="faq">
+ <h2 data-t="fh">О чём спрашивают новички</h2>
+ <details open><summary data-t="f1q">На сколько я смогу задержать дыхание?</summary><p data-t="f1a">Многие здоровые взрослые к концу первого курса держат около двух минут в покое. Дело в расслаблении: позыв вдохнуть вызывает накопленный углекислый газ, и к нему привыкают.</p></details>
+ <details><summary data-t="f2q">Можно ли учиться самому?</summary><p data-t="f2a">Теорию и растяжку можно. Задержки в воде, нырки и страховку осваивают только с инструктором и напарником.</p></details>
+ <details><summary data-t="f3q">Кому нельзя?</summary><p data-t="f3a">При болезнях сердца и лёгких, эпилепсии, обмороках, проблемах с ушами и пазухами сначала идут к врачу. С простудой и во время беременности не ныряют.</p></details>
+ <details><summary data-t="f4q">Чем фридайвинг отличается от дайвинга с аквалангом?</summary><p data-t="f4a">Фридайвер ныряет на своём вдохе и проводит под водой минуты. Аквалангист дышит из баллона, поэтому остаётся дольше, но обязан всплывать медленно и никогда не задерживать дыхание.</p></details>
+</section>
+</main>
+<footer><p data-t="foot">Видео и кадры на этой странице созданы нейросетью в Google Flow, реального погружения на них нет. Глубина и давление показаны приблизительно. Сайт не заменяет курс с инструктором и консультацию врача.</p></footer>
+
+<script src="i18n.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const all=s=>[...document.querySelectorAll(s)],store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+
+// Язык: ссылка вида #en, затем сохранённый выбор, затем язык браузера
+const L=['ru','en','uz'],base={};
+const hashLang=()=>L.find(l=>'#'+l===location.hash);
+let lang=hashLang()||store.get('lang')||L.find(l=>(navigator.language||'').startsWith(l))||(/^(be|uk|kk|ky|tg)/.test(navigator.language||'')?'ru':'en');
+if(!L.includes(lang))lang='ru';
+let ui=I18N[lang].ui;
+const slots=[['t','innerHTML'],['a','ariaLabel'],['alt','alt']].flatMap(([k,prop])=>all(`[data-${k}]`).map(el=>{const key=el.dataset[k];base[key]??=el[prop];return{el,prop,key}}));
+
+// Монтаж: [клип, первый кадр, последний кадр]. Кадры лежат в frames/N.js, по 56 на клип.
+const cut=[[1,0,21],[2,0,55],[3,24,55],[4,0,55],[5,0,55],[6,0,55],[7,0,55]];
+const seq=cut.flatMap(([k,a,b])=>Array.from({length:b-a+1},(_,i)=>[k,a+i]));
+// Глубина в метрах по кадрам монтажа
+const D=[[0,0],[14,0],[22,2],[62,5],[78,7],[109,12],[165,30],[212,40],[224,40],[246,28],[262,12],[278,4],[300,0],[333,0]];
+const lerp=(t,x)=>{let i=1;while(i<t.length-1&&t[i][0]<x)i++;const[a,b]=[t[i-1],t[i]];return a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0]||1)))};
+const imgs=[],cv=$('c'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const steps=[...$('steps').children];
+let map=[],now=0,want=0,tick=0,last='';
+window.FRAMES={};
+const near=i=>{for(let d=0;d<seq.length;d++){if(imgs[i-d]?.naturalWidth)return imgs[i-d];if(imgs[i+d]?.naturalWidth)return imgs[i+d]}};
+const put=(im,a)=>{const s=Math.max(cv.width/1280,cv.height/720),w=1280*s,h=720*s;g.globalAlpha=a;g.drawImage(im,(cv.width-w)*.55,(cv.height-h)/2,w,h)};
+const draw=()=>{
+ const i=Math.floor(now),t=now-i,a=near(i),b=imgs[i+1];
+ if(a){put(a,1);if(t>.02&&b?.naturalWidth&&a===imgs[i])put(b,t)}
+ const d=lerp(D,now),r=Math.round(d),p=1+r/10;
+ if(last!==r){last=r;$('m').textContent=r+' '+ui.m;$('p').textContent=ui.press+' '+p.toLocaleString(lang==='en'?'en':'ru',{minimumFractionDigits:1})+' '+ui.bar;$('v').textContent=ui.lungs+' '+Math.round(100/p)+' '+ui.vol}
+ const H=cv.clientHeight,[top,len]=innerWidth>=768?[.2,.64]:[.2,.32];$('mark').style.top=H*(top+len*d/40)+'px';
+};
+const loop=()=>{tick=0;const k=want-now;now=still||Math.abs(k)<.02||Math.abs(k)>40?want:now+k*.18;draw();if(now!==want)tick=requestAnimationFrame(loop)};
+const go=()=>{want=Math.round(lerp(map,scrollY+innerHeight/2));if(!tick)tick=requestAnimationFrame(loop)};
+const size=()=>{
+ const q=Math.min(devicePixelRatio||1,1.5);cv.width=cv.clientWidth*q;cv.height=cv.clientHeight*q;
+ map=steps.map(s=>{const r=s.getBoundingClientRect();return[r.top+scrollY+r.height/2,+s.dataset.f]});go();draw()};
+new ResizeObserver(size).observe(cv);new ResizeObserver(size).observe($('steps'));
+addEventListener('scroll',go,{passive:true});
+// Клипы грузятся по порядку, до загрузки виден ближайший готовый кадр
+const load=async()=>{for(const [k] of cut){progress(k-1);await new Promise(done=>{
+ const s=document.createElement('script');s.src=`frames/${k}.js`;s.onerror=done;
+ s.onload=()=>{const f=window.FRAMES[k];seq.forEach(([c,n],i)=>{if(c!==k)return;
+  const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(f[n]),x=>x.charCodeAt(0))],{type:'image/webp'}));
+  const im=new Image();im.onload=()=>{if(!tick)tick=requestAnimationFrame(loop)};im.src=u;imgs[i]=im});
+  delete window.FRAMES[k];done()};
+ document.head.append(s)})}progress(7)};
+let loaded=0;
+const progress=n=>{loaded=n;$('load').hidden=n>=7;$('load').textContent=ui.load+Math.round(n/7*100)+' %'};
+
+// Меню
+$('links').innerHTML=$('nav').innerHTML;
+const sheetLinks=[...$('links').children];
+$('open').onclick=()=>$('sheet').showModal();
+$('shut').onclick=()=>$('sheet').close();
+$('links').onclick=e=>{if(e.target.closest('a'))$('sheet').close()};
+matchMedia('(min-width:1280px)').addEventListener('change',e=>{if(e.matches&&$('sheet').open)$('sheet').close()});
+const navLinks=[...$('nav').children],areas=navLinks.map(a=>document.querySelector(a.hash));
+const head=()=>{
+ $('top').classList.toggle('solid',$('safe').getBoundingClientRect().top<66);
+ const at=areas.findLastIndex(s=>s.getBoundingClientRect().top<innerHeight*.4);
+ navLinks.forEach((a,i)=>i===at?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+addEventListener('scroll',head,{passive:true});
+
+// Чек-лист
+const boxes=all('#pack input');
+const packed=()=>{$('packed').textContent=ui.packed+boxes.filter(b=>b.checked).length+ui.of+boxes.length};
+try{const s=JSON.parse(store.get('pack')||'[]');boxes.forEach(b=>b.checked=s.includes(b.id))}catch{}
+const keep=()=>{store.set('pack',JSON.stringify(boxes.filter(b=>b.checked).map(b=>b.id)));packed()};
+$('pack').addEventListener('change',keep);
+$('unpack').onclick=()=>{boxes.forEach(b=>b.checked=false);keep()};
+
+// Дыхание: 4 с вдох, 8 с выдох, 2 минуты
+let t0=0,timer=0,ended=false;
+const paint=()=>{
+ const on=!!timer,s=on?Math.floor((performance.now()-t0)/1000):0;
+ if(on&&s>=120){clearInterval(timer);timer=0;ended=true;return paint()}
+ const c=s%12,inh=c<4;
+ $('phase').textContent=on?(inh?ui.inh+' '+(4-c):ui.exh+' '+(12-c)):ended?ui.done:ui.ready;
+ $('ball').style.transitionDuration=on?(inh?'4s':'8s'):'1s';
+ $('ball').style.transform=`scale(${on&&inh?1:.7})`;
+ $('breathe').textContent=on?ui.stop:ui.start;
+ const r=120-s;$('left').textContent=on?ui.left+Math.floor(r/60)+':'+String(r%60).padStart(2,'0'):''};
+$('breathe').onclick=()=>{if(timer){clearInterval(timer);timer=0}else{t0=performance.now();ended=false;timer=setInterval(paint,250)}paint()};
+
+// Отдых: больше из двух правил, вдвое дольше нырка или глубина / 5 минут
+const rules={dep:[1,40,'eD'],tim:[5,240,'eT']},bad={},num=id=>{const s=$(id).value.trim().replace(',','.');return s===''?NaN:Number(s)};
+const mark=(id,on)=>{bad[id]=on;$(id).setAttribute('aria-invalid',on);$(id+'-e').textContent=on?ui[rules[id][2]]:''};
+const check=id=>{const v=num(id),[a,b]=rules[id],ok=v>=a&&v<=b;mark(id,!ok);return ok};
+let shown=false;
+const result=()=>{
+ if(!shown){$('res').replaceChildren();return}
+ const byTime=num('tim')*2,byDepth=num('dep')/5*60,s=Math.ceil(Math.max(byTime,byDepth)),m=Math.floor(s/60),b=document.createElement('b'),p=document.createElement('p');
+ b.textContent=ui.rest+[m&&m+' '+ui.min,s%60&&s%60+' '+ui.sec].filter(Boolean).join(' ');
+ p.textContent=byDepth>byTime?ui.whyD:ui.whyT;$('res').replaceChildren(b,p)};
+for(const id in rules){
+ $(id).addEventListener('blur',()=>{if($(id).value.trim()||bad[id]!==undefined)check(id)});
+ $(id).addEventListener('focus',()=>{if(bad[id])mark(id,false)});
+ $(id).addEventListener('input',()=>{if(bad[id])mark(id,false);shown=false;result()})}
+$('calc').addEventListener('submit',e=>{e.preventDefault();
+ const wrong=Object.keys(rules).filter(id=>!check(id));shown=!wrong.length;result();
+ if(wrong.length){const id=wrong[0];$(id).focus({preventScroll:true});mark(id,true);$(id).scrollIntoView({block:'center'})}});
+
+// Тест
+let ans=[null,null,null,null];
+const quiz=()=>{const Q=I18N[lang].quiz;
+ $('qs').innerHTML=Q.map(([q,o],i)=>`<fieldset><legend>${q}</legend><div class="opts">${o.map((x,j)=>`<button type="button" data-q="${i}" data-o="${j}" aria-pressed="false">${x}</button>`).join('')}</div><p class="fb" role="status"></p></fieldset>`).join('');
+ ans.forEach((_,i)=>judge(i))};
+const judge=i=>{const [,,right,why]=I18N[lang].quiz[i],a=ans[i],f=$('qs').children[i];
+ f.querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-pressed',a===j);b.className=a===null?'':j===right?'good':j===a?'bad':''});
+ f.querySelector('.fb').textContent=a===null?'':(a===right?ui.yes:ui.no)+why;
+ const n=ans.filter(x=>x!==null).length;$('again').hidden=!n;
+ $('score').textContent=n===4?ui.score+ans.filter((x,k)=>x===I18N[lang].quiz[k][2]).length+ui.of+4:''};
+$('qs').onclick=e=>{const b=e.target.closest('button');if(b){ans[b.dataset.q]=+b.dataset.o;judge(+b.dataset.q)}};
+$('again').onclick=()=>{ans=[null,null,null,null];quiz();$('qs').querySelector('button').focus()};
+
+// Переключение языка
+const setLang=l=>{
+ lang=l;ui=I18N[l].ui;document.documentElement.lang=l;document.title=ui.title;
+ for(const s of slots)s.el[s.prop]=l==='ru'?base[s.key]:I18N[l].t[s.key]??base[s.key];
+ sheetLinks.forEach((a,i)=>a.textContent=navLinks[i].textContent);
+ all('[data-m]').forEach(e=>e.textContent=e.dataset.m+' '+ui.m);
+ all('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ last='';progress(loaded);packed();paint();result();quiz();for(const id in rules)if(bad[id])mark(id,true);draw()};
+$('lang').onclick=e=>{const b=e.target.closest('button');if(b){store.set('lang',b.dataset.l);setLang(b.dataset.l)}};
+addEventListener('hashchange',()=>{const l=hashLang();if(l)setLang(l)});
+
+const hot=window.claude?.hot,back=s=>{if(!s)return;$('dep').value=s.d??'';$('tim').value=s.t??'';if(s.a){ans=s.a;quiz()}};
+hot?.snapshot?.(()=>({d:$('dep').value,t:$('tim').value,a:ans}));
+size();setLang(lang);head();load();
+hot?.ready?hot.ready(back):back(hot?.data);
+}
+</script></body></html>
